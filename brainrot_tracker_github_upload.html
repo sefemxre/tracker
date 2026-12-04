@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAB Tracker — Brainrot Collection</title>
+<style>
+:root{--bg:#0d0b18;--panel:#171326;--panel2:#211a35;--line:#35294f;--text:#f4efff;--muted:#aaa0bd;--accent:#a78bfa;--accent2:#7c3aed;--good:#35d39a;--bad:#ff718d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#21143b 0,#0d0b18 55%);color:var(--text);font:15px/1.45 Inter,system-ui,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:10px}button:hover{border-color:var(--accent);filter:brightness(1.12)}button.primary{background:var(--accent2);border-color:var(--accent2)}button.danger{color:#ff9bad}input,select,textarea{background:#100d1c;border:1px solid var(--line);color:var(--text);padding:10px;border-radius:9px;min-width:0}input:focus,textarea:focus,select:focus{outline:1px solid var(--accent)}
+header{padding:22px clamp(14px,4vw,42px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:25px;letter-spacing:.2px}header p{margin:4px 0 0;color:var(--muted);font-size:13px}.wrap{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;padding:22px clamp(12px,3vw,34px);max-width:1600px;margin:auto}
+aside,.panel{background:#151123d9;border:1px solid var(--line);border-radius:16px;padding:15px;height:max-content}
+.sidehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sidehead b{font-size:14px}.catlist{display:grid;gap:6px}.cat{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;background:transparent;border-color:transparent}.cat.active{background:#342451;border-color:#6746a0}.count{font-size:11px;color:var(--muted)}.sideactions{display:flex;gap:6px;margin-top:12px}.sideactions button{flex:1;font-size:12px;padding:8px 5px}
+main{min-width:0}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:13px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:3px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.toolbar input{flex:1;min-width:170px}.toolbar select{min-width:130px}.rarity-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.rarity-tabs button{border-radius:999px;padding:7px 13px;font-size:12px;background:#171326;color:var(--muted)}.rarity-tabs button.active{background:#342451;border-color:#a78bfa;color:#fff}.rarity-tabs button.exception-tab.active{background:#48202d;border-color:#ff718d;color:#ffdce3}.card.exception{border-color:#a34b68;background:#241522}.cardtools button.exception-on{border-color:#ff718d;color:#ffc0ce;background:#48202d}
+.progress{height:8px;background:#302741;border-radius:20px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);width:0}
+.rarity{margin:22px 0 10px;display:flex;align-items:center;gap:10px;color:#d8c9fa;font-size:13px;letter-spacing:1.2px;text-transform:uppercase}.rarity:after{content:"";height:1px;background:var(--line);flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;position:relative}.card.owned{border-color:#277d62;background:#12231f}.pic{height:105px;background:linear-gradient(135deg,#28203b,#171123);display:flex;align-items:center;justify-content:center;color:#75688c;font-size:12px;overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover}.cardbody{padding:9px}.cardname{font-size:13px;font-weight:650;min-height:36px;overflow-wrap:anywhere}.raritytag{font-size:10px;color:var(--muted);margin:3px 0 8px}.ownedrow{display:flex;align-items:center;gap:7px;font-size:12px;color:#c8bdd8}.ownedrow input{accent-color:var(--good);width:16px;height:16px}.cardtools{display:flex;gap:5px;margin-top:8px}.cardtools button{font-size:11px;padding:5px 7px;flex:1}
+.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+dialog{background:#191329;color:var(--text);border:1px solid #58417d;border-radius:16px;padding:20px;width:min(520px,calc(100% - 24px));box-shadow:0 20px 80px #000b}dialog::backdrop{background:#05030bbd}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modalhead h2{margin:0;font-size:18px}.field{display:grid;gap:5px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.hint{font-size:12px;color:var(--muted)}textarea{width:100%;min-height:210px;resize:vertical}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#30234a;border:1px solid #7653a7;padding:10px 16px;border-radius:10px;display:none;z-index:9}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.catlist{grid-template-columns:repeat(2,minmax(0,1fr))}aside{padding:12px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:10px}.stat strong{font-size:18px}}
+
+/* SAB Tracker-inspired redesign */
+:root{--bg:#090812;--panel:#171321;--panel2:#211b2c;--line:#30283a;--text:#f3f0f8;--muted:#918b9c;--accent:#a78bfa;--accent2:#8154c7;--good:#35d39a;--bad:#ff718d}
+body{background:radial-gradient(ellipse at 50% -25%,#282044 0,#100d1b 43%,#090812 100%);font-size:13px}
+header{margin:10px 12px 0;padding:10px 18px;background:linear-gradient(100deg,#292044,#171626 65%,#202a42);border:1px solid #4b4264;border-radius:24px;box-shadow:0 8px 24px #0006;min-height:58px}
+header h1{font-size:19px;font-weight:800;letter-spacing:-.4px}
+header p{display:none}
+header .toolbar button{font-size:11px;padding:7px 10px;border-radius:999px;background:#292638;border-color:#484153}
+.wrap{grid-template-columns:218px minmax(0,1fr);gap:14px;padding:12px;max-width:none}
+aside{background:linear-gradient(180deg,#241c3a,#111722);border:1px solid #4a3d69;border-radius:22px;padding:13px;min-height:calc(100vh - 95px);position:sticky;top:10px}
+.sidehead{padding:2px 3px 10px}
+.sidehead b{font-size:17px;letter-spacing:-.4px}
+.catlist{gap:4px}
+.cat{padding:10px 9px;border-radius:13px;font-size:12px;min-height:48px}
+.cat.active{background:linear-gradient(100deg,#43365a,#33333a);border:1px solid #a78bfa;box-shadow:0 0 0 1px #6f55a5}
+.cat .count{font-size:10px}
+.sideactions{margin-top:10px}
+.sideactions button{border-radius:999px}
+.hint{line-height:1.4}
+main{min-width:0}
+.stats{display:flex;gap:7px;align-items:center;margin:0 0 9px;padding:7px 10px;background:#1b1727;border:1px solid #373044;border-radius:15px}
+.stat{display:flex;align-items:center;gap:7px;background:transparent;border:0;padding:2px 9px;border-right:1px solid #40374c;border-radius:0}
+.stat:last-child{border:0}
+.stat small{font-size:10px;white-space:nowrap}
+.stat strong{font-size:15px;margin:0;white-space:nowrap}
+.stat:first-child{flex:1;display:block}
+.stat:first-child strong{display:inline-block;font-size:13px;margin-left:7px}
+.progress{height:5px;margin-top:5px}
+.toolbar{gap:6px;margin-bottom:10px}
+.toolbar input{flex:1;min-width:150px}
+.toolbar button,.toolbar select{font-size:11px;padding:7px 10px;border-radius:999px}.toolbar button{white-space:nowrap}
+.rarity-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px;padding:0 0 8px;border-bottom:1px solid #30283a}
+.rarity-tabs button{font-size:11px;padding:6px 12px;background:#1b1823;border-color:#302a38;color:#b4adbd;border-radius:999px}
+.rarity-tabs button.active{background:#3a3545;border-color:#8d829d;color:white}
+.rarity-tabs button.exception-tab.active{background:#48202d;border-color:#ff718d;color:#ffdce3}
+.rarity{margin:16px 0 8px;font-size:17px;letter-spacing:-.3px;text-transform:none;font-weight:750;color:#c6b4ef}
+.rarity:after{display:none}
+.rarity-actions{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rarity-action-buttons{display:flex;gap:5px;flex-wrap:wrap}
+.rarity-action-buttons button{font-size:10px;padding:5px 9px;border-radius:999px;background:#211b2c;border-color:#40364d;color:#c9c1d2;letter-spacing:0;text-transform:none}
+.rarity-action-buttons button:hover{border-color:var(--accent);color:#fff}
+@media(max-width:520px){.rarity-action-buttons{width:100%}.rarity-action-buttons button{flex:1}}
+.cards{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px}
+.card{border-radius:18px;background:linear-gradient(145deg,#1d1826,#171321);border-color:#30283a;min-width:0;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:#66527f}
+.card.owned{background:linear-gradient(145deg,#172820,#142019);border-color:#277d62}
+.pic{height:82px;margin:8px 8px 0;border-radius:12px;background:linear-gradient(135deg,#282238,#191523);font-size:10px}
+.pic img{object-fit:contain;padding:7px}
+.cardbody{text-align:center;padding:7px 8px 9px}
+.cardname{font-size:11px;line-height:1.25;min-height:29px;display:flex;align-items:center;justify-content:center}
+.raritytag{display:inline-block;font-size:9px;padding:2px 8px;margin:1px 0 6px;background:#302a3a;border-radius:999px;letter-spacing:.3px}
+.ownedrow{justify-content:center;font-size:10px;gap:5px}
+.ownedrow input{width:13px;height:13px}
+.cardtools{gap:4px;margin-top:7px}
+.cardtools button{font-size:9px;padding:4px 5px;border-radius:8px}
+.empty{background:#171321}
+dialog{background:#191329}
+@media(max-width:760px){
+ .wrap{grid-template-columns:1fr;padding:9px}
+ aside{position:static;min-height:0}
+ .catlist{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats{flex-wrap:wrap}
+ .stat{padding:4px 6px}
+ .cards{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+ header{border-radius:17px}
+ header .toolbar{flex-wrap:wrap}
+}
+
+</style></head>
+<body>
+<header><div><h1>▥ SAB Tracker <span style="font-size:11px;color:#d6c8ff;background:#51416f;padding:4px 10px;border-radius:999px;margin-left:7px">RAINBOW</span></h1><p>Track your collection separately in every category.</p></div><div class="toolbar" style="margin:0"><button onclick="openRoster()">＋ Add Brainrot</button><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restoreFile').click()">Import backup</button><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restore(event)"></div></header>
+<div class="wrap"><aside><div class="sidehead"><b>YOUR CATEGORIES</b><button class="primary" type="button" onclick="addCategory()">＋</button></div><div id="categories" class="catlist"></div><div class="sideactions"><button type="button" onclick="renameCategory()">Rename</button><button class="danger" type="button" onclick="removeCategory()">Remove</button></div><p class="hint">Every category contains the same Brainrot list, but its Owned checkboxes are independent.</p></aside>
+<main><div class="stats"><div class="stat"><small>Category progress</small><strong id="progressText">0%</strong><div class="progress"><span id="progressBar"></span></div></div><div class="stat"><small>Owned</small><strong id="ownedCount">0</strong></div><div class="stat"><small>Total Brainrots</small><strong id="totalCount">0</strong></div></div>
+<div class="rarity-tabs" id="rarityTabs"></div><div class="toolbar"><input id="search" placeholder="Search Brainrot..." oninput="render()"><select id="status" onchange="render()"><option value="all">All status</option><option value="owned">Owned</option><option value="missing">Missing</option></select><button onclick="openBulk()">Paste full list</button></div>
+<div id="items"></div></main></div>
+<dialog id="brainrotModal"><div class="modalhead"><h2 id="brainrotTitle">Add Brainrot</h2><button onclick="closeModal('brainrotModal')">✕</button></div><div class="field"><label>Brainrot name</label><input id="brainName" placeholder="e.g. Noobini Pizzanini"></div><div class="field"><label>Rarity</label><select id="brainRarity"></select></div><div class="field" id="positionField"><label>Insert position</label><select id="brainPosition"><option value="">At the end</option></select><p class="hint">Choose a Brainrot to place this new one before it. For example, select Lirilì Larilà to put the new Brainrot second, after Noobini Pizzanini.</p></div><div class="field"><label>Image (optional)</label><input type="file" id="brainImage" accept="image/*"></div><p class="hint">A new Brainrot appears in every category. Its status starts as Missing in each one.</p><div class="modalactions"><button onclick="closeModal('brainrotModal')">Cancel</button><button class="primary" onclick="saveBrainrot()">Save Brainrot</button></div></dialog>
+<dialog id="bulkModal"><div class="modalhead"><h2>Paste Brainrot list</h2><button onclick="closeModal('bulkModal')">✕</button></div><p class="hint">Paste your list with rarity headings, one Brainrot per line. Example: COMMON then names, then RARE then names. Existing names won't be duplicated.</p><textarea id="bulkText" placeholder="COMMON&#10;Noobini Pizzanini&#10;Lirilì Larilà&#10;RARE&#10;..."></textarea><div class="modalactions"><button onclick="closeModal('bulkModal')">Cancel</button><button class="primary" onclick="importRosterText()">Add list</button></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+const rarities=['COMMON','RARE','EPIC','LEGENDARY','MYTHIC','BRAINROT GOD','SECRET','OG'];
+const defaultCats=['Normal','Gold','Diamond','Rainbow','Hacker','Bloodrot','Candy','Lava','Galaxy','YinYang','Radioactive','Crystal','Phantom','Cyber','Divine','Cursed'];
+let data;
+try{data=JSON.parse(localStorage.getItem('brt_v2')||'null')}catch(e){data=null}
+if(!data||typeof data!=='object')data={};
+if(!Array.isArray(data.categories)||!data.categories.length)data.categories=[...defaultCats];
+if(!Array.isArray(data.items))data.items=[];
+if(!data.owned||typeof data.owned!=='object')data.owned={};
+// Reset existing ownership only once for this refreshed release.
+// This prevents progress from being erased every time the page reloads.
+if(!localStorage.getItem('brt_v2_reset_20261204')){
+ data.owned={};
+ localStorage.setItem('brt_v2',JSON.stringify(data));
+ localStorage.setItem('brt_v2_reset_20261204','1');
+}
+if(!Array.isArray(data.exceptions))data.exceptions=[];
+if(!data.categories.includes(data.active))data.active=data.categories[0];
+let activeRarity='all';
+function persist(){localStorage.setItem('brt_v2',JSON.stringify(data))}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function key(cat,id){return cat+'::'+id}
+function render(){
+ if(!data.categories.includes(data.active))data.active=data.categories[0]||'';
+ // Exceptions are excluded from every normal category's progress denominator.
+ // Their saved Owned state is kept, so unmarking an Exception restores its previous progress.
+ let normalItems=data.items.filter(x=>!data.exceptions.includes(x.id));
+ let cats=document.getElementById('categories');cats.innerHTML=data.categories.map((c,i)=>{let catOwned=normalItems.filter(x=>data.owned[key(c,x.id)]).length;return `<button type="button" class="cat ${c===data.active?'active':''}" onclick="selectCatByIndex(${i})"><span>${esc(c)}</span><span class="count">${catOwned}/${normalItems.length}</span></button>`}).join('');
+ let owned=normalItems.filter(x=>data.owned[key(data.active,x.id)]).length,total=normalItems.length,pct=total?Math.round(owned/total*100):0;
+ document.getElementById('progressText').textContent=pct+'%';document.getElementById('progressBar').style.width=pct+'%';document.getElementById('ownedCount').textContent=owned;document.getElementById('totalCount').textContent=total;
+ let tabs=document.getElementById('rarityTabs');
+ tabs.innerHTML=[['all','All'],...rarities.map(r=>[r,r]),['exceptions','Exceptions']].map(([value,label])=>`<button class="${activeRarity===value?'active':''} ${value==='exceptions'?'exception-tab':''}" onclick="setRarity('${value}')">${label}${value==='exceptions'?' ('+data.exceptions.length+')':''}</button>`).join('');
+ let q=document.getElementById('search').value.toLowerCase(),st=document.getElementById('status').value,rar=activeRarity;
+ let filtered=data.items.filter(x=>(x.name.toLowerCase().includes(q))&&(rar==='exceptions'?data.exceptions.includes(x.id):(!data.exceptions.includes(x.id)&&(rar==='all'||x.rarity===rar)))&&(st==='all'||(st==='owned'===!!data.owned[key(data.active,x.id)])));
+ let root=document.getElementById('items');root.innerHTML='';
+ if(!filtered.length){root.innerHTML='<div class="empty">No Brainrots found. Add one or paste your full list.</div>';return}
+ (rar==='all'||rar==='exceptions'?rarities:[rar]).forEach(r=>{let group=filtered.filter(x=>x.rarity===r);if(!group.length)return;let h=document.createElement('div');h.className='rarity rarity-actions';h.innerHTML=`<span>${esc(r)}</span><span class="rarity-action-buttons"><button type="button" onclick="setRarityOwned('${r}',true)">✓ Check All</button><button type="button" onclick="setRarityOwned('${r}',false)">× Uncheck All</button><button type="button" onclick="copyRarityNames('${r}',true)">Copy Obtained</button><button type="button" onclick="copyRarityNames('${r}',false)">Copy Unobtained</button></span>`;root.appendChild(h);let grid=document.createElement('div');grid.className='cards';group.forEach(x=>{let is=!!data.owned[key(data.active,x.id)],card=document.createElement('div');let isException=data.exceptions.includes(x.id);card.className='card'+(is?' owned':'')+(isException?' exception':'');card.innerHTML=`<div class="pic">${x.image?`<img src="${x.image}" alt="">`:'No image'}</div><div class="cardbody"><div class="cardname">${esc(x.name)}</div><div class="raritytag">${esc(x.rarity)}</div><label class="ownedrow"><input type="checkbox" ${is?'checked':''}> ${is?'Owned':'Missing'}</label><div class="cardtools"><button class="edit">Edit</button><button class="exception ${isException?'exception-on':''}">${isException?'Unmark':'Exception'}</button><button type="button" class="danger delete" onclick="deleteBrainrot('${x.id}')">Delete</button></div></div>`;card.querySelector('input').onchange=e=>{data.owned[key(data.active,x.id)]=e.target.checked;persist();render()};card.querySelector('.edit').onclick=()=>editBrainrot(x.id);card.querySelector('.exception').onclick=()=>toggleException(x.id);grid.appendChild(card)});root.appendChild(grid)});
+}
+function setRarity(r){activeRarity=r;render()}
+function toggleException(id){data.exceptions=data.exceptions.includes(id)?data.exceptions.filter(x=>x!==id):[...data.exceptions,id];persist();render()}
+function selectCat(c){if(!data.categories.includes(c))return;data.active=c;persist();render()}
+function selectCatByIndex(i){let c=data.categories[Number(i)];if(c!==undefined)selectCat(c)}
+function addCategory(){let n=prompt('New category name:');if(!n||!n.trim())return;n=n.trim();if(data.categories.some(c=>c.toLowerCase()===n.toLowerCase()))return alert('That category already exists.');data.categories.push(n);data.active=n;persist();render()}
+function renameCategory(){if(!data.active){alert('Select a category first.');return}let old=data.active,n=prompt('Rename category:',old);if(n===null)return;n=n.trim();if(!n){alert('Category name cannot be empty.');return}if(n.toLowerCase()===old.toLowerCase())return;if(data.categories.some(c=>c.toLowerCase()===n.toLowerCase())){alert('That category already exists.');return}data.categories=data.categories.map(c=>c===old?n:c);for(let item of data.items){let k=key(old,item.id);if(Object.prototype.hasOwnProperty.call(data.owned,k)){data.owned[key(n,item.id)]=data.owned[k];delete data.owned[k]}}data.active=n;persist();render();toast('Category renamed')}
+function removeCategory(){if(!data.active){alert('Select a category first.');return}if(data.categories.length<=1){alert('Keep at least one category.');return}let old=data.active;if(!confirm('Remove category "'+old+'"? The other categories will stay.'))return;data.categories=data.categories.filter(c=>c!==old);Object.keys(data.owned).forEach(k=>{if(k.startsWith(old+'::'))delete data.owned[k]});data.active=data.categories[0];persist();render();toast('Category removed')}
+function openRoster(){document.getElementById('brainrotTitle').textContent='Add Brainrot';document.getElementById('brainName').value='';document.getElementById('brainImage').value='';fillRarity('COMMON');document.getElementById('brainrotModal').dataset.edit='';let pos=document.getElementById('brainPosition');pos.innerHTML='<option value="">At the end</option>'+data.items.map(x=>`<option value="${x.id}">Before: ${esc(x.name)}</option>`).join('');pos.value='';document.getElementById('positionField').style.display='grid';document.getElementById('brainrotModal').showModal()}
+function fillRarity(v){let s=document.getElementById('brainRarity');s.innerHTML=rarities.map(r=>`<option>${r}</option>`).join('');s.value=v}
+function closeModal(id){document.getElementById(id).close()}
+function saveBrainrot(){let name=document.getElementById('brainName').value.trim(),rarity=document.getElementById('brainRarity').value,id=document.getElementById('brainrotModal').dataset.edit;if(!name)return alert('Enter a name.');if(data.items.some(x=>x.name.toLowerCase()===name.toLowerCase()&&x.id!==id))return alert('That Brainrot already exists.');let file=document.getElementById('brainImage').files[0];let apply=image=>{if(id){let x=data.items.find(x=>x.id===id);x.name=name;x.rarity=rarity;if(image)x.image=image}else{let item={id:crypto.randomUUID(),name,rarity,image:image||''};let beforeId=document.getElementById('brainPosition').value;let index=beforeId?data.items.findIndex(x=>x.id===beforeId):-1;if(index<0)data.items.push(item);else data.items.splice(index,0,item)}persist();closeModal('brainrotModal');render()};if(file){let reader=new FileReader();reader.onload=()=>apply(reader.result);reader.readAsDataURL(file)}else apply(null)}
+function editBrainrot(id){let x=data.items.find(x=>x.id===id);document.getElementById('brainrotTitle').textContent='Edit Brainrot';document.getElementById('brainName').value=x.name;fillRarity(x.rarity);document.getElementById('brainImage').value='';document.getElementById('brainrotModal').dataset.edit=id;document.getElementById('positionField').style.display='none';document.getElementById('brainrotModal').showModal()}
+function deleteBrainrot(id){let x=data.items.find(item=>item.id===id);if(!x){alert('Brainrot not found. Refresh the tracker and try again.');return}if(!confirm('Delete "'+x.name+'" from every category?'))return;data.items=data.items.filter(item=>item.id!==id);data.exceptions=data.exceptions.filter(exceptionId=>exceptionId!==id);Object.keys(data.owned).forEach(k=>{if(k.endsWith('::'+id))delete data.owned[k]});persist();render();toast(x.name+' deleted')}
+function openBulk(){document.getElementById('bulkModal').showModal()}
+function importRosterText(){let text=document.getElementById('bulkText').value;if(!text.trim())return;let current='COMMON',added=0;for(let raw of text.split(/\r?\n/)){let line=raw.trim();if(!line)continue;let heading=line.toUpperCase().replace(/[:\-]/g,'').trim();if(rarities.includes(heading)){current=heading;continue}let name=line.replace(/^[-•*]\s*/,'').replace(/^\d+[\.\)]\s*/,'').trim();if(!name||rarities.includes(name.toUpperCase()))continue;if(!data.items.some(x=>x.name.toLowerCase()===name.toLowerCase())){data.items.push({id:crypto.randomUUID(),name,rarity:current,image:''});added++}}persist();closeModal('bulkModal');render();toast(added+' Brainrots added')}
+
+
+function setRarityOwned(rarity,checked){
+ let targets=data.items.filter(x=>x.rarity===rarity&&!data.exceptions.includes(x.id));
+ targets.forEach(x=>{data.owned[key(data.active,x.id)]=checked});
+ persist();render();
+ toast(rarity+ (checked?' checked':' unchecked'));
+}
+async function copyRarityNames(rarity,obtained){
+ let names=data.items
+  .filter(x=>x.rarity===rarity&&!data.exceptions.includes(x.id))
+  .filter(x=>!!data.owned[key(data.active,x.id)]===obtained)
+  .map(x=>x.name);
+ if(!names.length){toast('No '+(obtained?'obtained':'unobtained')+' '+rarity+' Brainrots');return}
+ const value=names.join('\n');
+ try{
+  await navigator.clipboard.writeText(value);
+  toast(rarity+' '+(obtained?'obtained':'unobtained')+' names copied ('+names.length+')');
+ }catch(e){
+  const area=document.createElement('textarea');area.value=value;document.body.appendChild(area);area.select();
+  try{document.execCommand('copy');toast(rarity+' names copied ('+names.length+')')}
+  catch(_){alert('Copy failed. Please allow clipboard access.')}
+  area.remove();
+ }
+}
+
+function setAllBrainrots(checked){
+ let targets=data.items;
+ targets.forEach(x=>{data.owned[key(data.active,x.id)]=checked});
+ persist();render();
+ toast(checked?'All Brainrots checked':'All Brainrots unchecked');
+}
+async function copyBrainrotNames(obtained){
+ let names=data.items
+  .filter(x=>!!data.owned[key(data.active,x.id)]===obtained)
+  .map(x=>x.name);
+ if(!names.length){toast(obtained?'No obtained Brainrots':'No unobtained Brainrots');return}
+ try{
+  await navigator.clipboard.writeText(names.join('\n'));
+  toast((obtained?'Obtained':'Unobtained')+' names copied ('+names.length+')');
+ }catch(e){
+  const area=document.createElement('textarea');
+  area.value=names.join('\n');document.body.appendChild(area);
+  area.select();
+  try{document.execCommand('copy');toast((obtained?'Obtained':'Unobtained')+' names copied ('+names.length+')')}
+  catch(_){alert('Copy failed. Please allow clipboard access.')}
+  area.remove();
+ }
+}
+
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='brainrot-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.categories)||!Array.isArray(x.items))throw 0;data=x;persist();render();toast('Backup restored')}catch(_){alert('Invalid backup file.')}};r.readAsText(f);e.target.value=''}
+
+render();
+</script></body></html>
